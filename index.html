@@ -37,7 +37,7 @@
         .controls {
             display: flex;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-top: 10px;
             flex-wrap: wrap;
             justify-content: center;
         }
@@ -92,6 +92,11 @@
             font-size: 16px;
         }
 
+        .buttons-row {
+            display: flex;
+            gap: 10px;
+        }
+
         #sudoku-grid {
             display: grid;
             grid-template-columns: repeat(9, 50px);
@@ -121,6 +126,11 @@
             font-weight: bold;
             outline: none;
             background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            padding: 0;
         }
 
         .cell.fixed {
@@ -170,23 +180,138 @@
             color: #f44336;
         }
 
+        #number-pad {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 25px;
+            margin-bottom: 25px;
+            flex-wrap: nowrap;
+        }
+
+        .num-btn {
+            width: 45px;
+            height: 45px;
+            font-size: 22px;
+            font-weight: bold;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 1;
+            min-width: 0;
+        }
+
+        .num-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .num-btn.hidden {
+            display: none;
+        }
+
+        .cell.selected {
+            background: #fff3e0 !important;
+            box-shadow: inset 0 0 0 3px #ff9800;
+        }
+
+        .cell.highlighted {
+            background: #e3f2fd !important;
+        }
+
+        .cell.highlighted.fixed {
+            background: #bbdefb !important;
+        }
+
         @media (max-width: 600px) {
-            #sudoku-grid {
-                grid-template-columns: repeat(9, 35px);
-                grid-template-rows: repeat(9, 35px);
-            }
-
-            .cell {
-                width: 35px;
-                height: 35px;
-            }
-
-            .cell input {
-                font-size: 18px;
+            body {
+                padding: 10px;
+                align-items: flex-start;
+                padding-top: 20px;
             }
 
             .container {
-                padding: 15px;
+                padding: 12px;
+                width: 100%;
+                max-width: 340px;
+            }
+
+            h1 {
+                font-size: 22px;
+                margin-bottom: 15px;
+            }
+
+            #sudoku-grid {
+                grid-template-columns: repeat(9, 1fr);
+                grid-template-rows: repeat(9, 1fr);
+                width: 100%;
+                aspect-ratio: 1;
+            }
+
+            .cell {
+                width: 100%;
+                height: 100%;
+            }
+
+            .cell input {
+                font-size: 16px;
+                line-height: 1;
+                padding: 0;
+            }
+
+            #number-pad {
+                gap: 4px;
+                margin-top: 15px;
+                margin-bottom: 15px;
+                width: 100%;
+            }
+
+            .num-btn {
+                width: auto;
+                flex: 1;
+                height: 40px;
+                font-size: 18px;
+                border-radius: 6px;
+                min-width: 28px;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .difficulty {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .difficulty select {
+                padding: 8px;
+                font-size: 14px;
+            }
+
+            .buttons-row {
+                display: flex;
+                gap: 8px;
+                width: 100%;
+            }
+
+            .controls button {
+                flex: 1;
+                padding: 10px 8px;
+                font-size: 13px;
+            }
+
+            #message {
+                font-size: 14px;
+                margin-top: 15px;
             }
         }
     </style>
@@ -195,6 +320,10 @@
     <div class="container">
         <h1>Sudoku 9x9</h1>
         
+        <div id="sudoku-grid"></div>
+        
+        <div id="number-pad"></div>
+
         <div class="controls">
             <div class="difficulty">
                 <label>Dificultate:</label>
@@ -204,12 +333,12 @@
                     <option value="hard">Greu</option>
                 </select>
             </div>
-            <button class="btn-new" onclick="newGame()">Joc Nou</button>
-            <button class="btn-check" onclick="checkSolution()">Verifica</button>
-            <button class="btn-solve" onclick="solvePuzzle()">Rezolva</button>
+            <div class="buttons-row">
+                <button class="btn-new" onclick="newGame()">Joc Nou</button>
+                <button class="btn-check" onclick="checkSolution()">Verifica</button>
+                <button class="btn-solve" onclick="solvePuzzle()">Rezolva</button>
+            </div>
         </div>
-
-        <div id="sudoku-grid"></div>
         
         <div id="message"></div>
     </div>
@@ -217,6 +346,7 @@
     <script>
         let puzzle = [];
         let solution = [];
+        let selectedCell = null;
 
         const difficulties = {
             easy: 40,
@@ -231,30 +361,100 @@
             for (let i = 0; i < 81; i++) {
                 const cell = document.createElement('div');
                 cell.className = 'cell';
+                cell.dataset.index = i;
+                
                 const input = document.createElement('input');
                 input.type = 'text';
                 input.maxLength = 1;
-                input.inputMode = 'numeric';
-                input.pattern = '[1-9]';
+                input.inputMode = 'none';
+                input.readOnly = true;
                 input.dataset.index = i;
                 
-                input.addEventListener('input', function(e) {
-                    const value = e.target.value;
-                    if (value && (value < '1' || value > '9')) {
-                        e.target.value = '';
-                    }
-                    clearMessage();
-                });
-
-                input.addEventListener('keydown', function(e) {
-                    if (e.key === 'Backspace' || e.key === 'Delete') {
-                        e.target.value = '';
-                    }
+                cell.addEventListener('click', function() {
+                    selectCell(cell);
                 });
                 
                 cell.appendChild(input);
                 grid.appendChild(cell);
             }
+        }
+
+        function createNumberPad() {
+            const pad = document.getElementById('number-pad');
+            pad.innerHTML = '';
+            
+            for (let i = 1; i <= 9; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'num-btn';
+                btn.textContent = i;
+                btn.dataset.num = i;
+                btn.addEventListener('click', function() {
+                    if (selectedCell && !selectedCell.classList.contains('fixed')) {
+                        const input = selectedCell.querySelector('input');
+                        input.value = i;
+                        clearMessage();
+                        updateNumberPad();
+                        highlightNumber(i);
+                    }
+                });
+                pad.appendChild(btn);
+            }
+        }
+
+        function selectCell(cell) {
+            // Remove previous selection
+            document.querySelectorAll('.cell').forEach(c => c.classList.remove('selected'));
+            
+            selectedCell = cell;
+            cell.classList.add('selected');
+            
+            // Highlight same numbers
+            const input = cell.querySelector('input');
+            if (input.value) {
+                highlightNumber(parseInt(input.value));
+            } else {
+                clearHighlights();
+            }
+        }
+
+        function highlightNumber(num) {
+            clearHighlights();
+            
+            document.querySelectorAll('.cell').forEach(cell => {
+                const input = cell.querySelector('input');
+                if (parseInt(input.value) === num) {
+                    cell.classList.add('highlighted');
+                }
+            });
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.classList.remove('highlighted');
+            });
+        }
+
+        function updateNumberPad() {
+            const counts = {};
+            for (let i = 1; i <= 9; i++) {
+                counts[i] = 0;
+            }
+            
+            document.querySelectorAll('.cell input').forEach(input => {
+                const val = parseInt(input.value);
+                if (val >= 1 && val <= 9) {
+                    counts[val]++;
+                }
+            });
+            
+            document.querySelectorAll('.num-btn').forEach(btn => {
+                const num = parseInt(btn.dataset.num);
+                if (num && counts[num] >= 9) {
+                    btn.classList.add('hidden');
+                } else {
+                    btn.classList.remove('hidden');
+                }
+            });
         }
 
         function generateSolution() {
@@ -344,18 +544,19 @@
                 const col = index % 9;
                 const input = cell.querySelector('input');
                 
-                cell.classList.remove('fixed', 'editable', 'error', 'correct');
+                cell.classList.remove('fixed', 'editable', 'error', 'correct', 'selected', 'highlighted');
                 
                 if (puzzle[row][col] !== 0) {
                     input.value = puzzle[row][col];
-                    input.disabled = true;
                     cell.classList.add('fixed');
                 } else {
                     input.value = '';
-                    input.disabled = false;
                     cell.classList.add('editable');
                 }
             });
+            
+            selectedCell = null;
+            updateNumberPad();
         }
 
         function newGame() {
@@ -363,6 +564,7 @@
             createPuzzle(difficulty);
             displayPuzzle();
             clearMessage();
+            clearHighlights();
         }
 
         function checkSolution() {
@@ -378,7 +580,7 @@
                 
                 cell.classList.remove('error', 'correct');
                 
-                if (!input.disabled) {
+                if (!cell.classList.contains('fixed')) {
                     if (!value) {
                         allFilled = false;
                     } else if (value !== solution[row][col]) {
@@ -407,12 +609,13 @@
                 const col = index % 9;
                 const input = cell.querySelector('input');
                 
-                if (!input.disabled) {
+                if (!cell.classList.contains('fixed')) {
                     input.value = solution[row][col];
                     cell.classList.add('correct');
                 }
             });
             
+            updateNumberPad();
             showMessage('Puzzle rezolvat!', 'success');
         }
 
@@ -430,6 +633,7 @@
 
         // Initialize game
         createGrid();
+        createNumberPad();
         newGame();
     </script>
 </body>
