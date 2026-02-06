@@ -1,27 +1,41 @@
-# SUDOKU
+# SUDOKU 9x9
 
-## Scopul jocului
-Completeaza grila de 9x9 cu cifre de la 1 la 9.
+Joc Sudoku 9x9 în browser, cu timer, nivele de dificultate, tastatură numerică și opțiune de hint (highlight).
 
 ## Demo
 https://trifalex.github.io/sudoku/
 
+## Scopul jocului
+Completează grila de 9x9 cu cifre de la 1 la 9.
+
 ## Reguli
-- Fiecare rand trebuie sa contina cifrele 1-9 fara repetitii
-- Fiecare coloana trebuie sa contina cifrele 1-9 fara repetitii
-- Fiecare patrat 3x3 trebuie sa contina cifrele 1-9 fara repetitii
+- Fiecare rând trebuie să conțină cifrele 1–9 fără repetiții
+- Fiecare coloană trebuie să conțină cifrele 1–9 fără repetiții
+- Fiecare pătrat 3x3 trebuie să conțină cifrele 1–9 fără repetiții
 
-## Niveluri de dificultate
-- **Usor:** 41 celule de completat
-- **Mediu:** 51 celule de completat
-- **Greu:** 61 celule de completat
+## Funcționalități
+- **Timer** (pornește automat la „Joc Nou” și se oprește când ai rezolvat sau când folosești „Rezolvă”)
+- **Hint (toggle)**: evidențiază toate celulele care conțin același număr ca cel selectat
+- **Number Pad (1–9)**: introduci numere doar din butoane
+- **Ascundere automată număr** din number pad când a fost folosit de **9 ori** în grilă
+- **Responsive** (adaptat pentru mobil)
 
-## Butoane
-- **Joc Nou:** Genereaza un puzzle nou
-- **Verifica:** Arata celulele corecte (verde) si gresite (rosu)
-- **Rezolva:** Completeaza automat solutia
+## Niveluri de dificultate (celule de completat)
+În cod, dificultatea înseamnă câte celule sunt eliminate din soluția completă (adică rămân goale și trebuie completate):
+
+- **Ușor:** 40 celule de completat
+- **Mediu:** 50 celule de completat
+- **Greu:** 60 celule de completat
+
+## Controale / Butoane
+- **Joc Nou:** generează un puzzle nou (în funcție de dificultate) și resetează timer-ul
+- **Verifică:** marchează celulele completate:
+  - verde = corect
+  - roșu = greșit
+- **Rezolvă:** completează automat soluția și oprește timer-ul
+- **Hint:** ON/OFF pentru highlight pe numărul selectat
 
 ## Sfaturi
-- Incepe cu randurile/coloanele care au cele mai multe cifre
-- Cauta cifrele care lipsesc in fiecare patrat 3x3
-- Foloseste metoda eliminarii pentru a gasi cifra corecta
+- Începe cu rândurile/coloanele care au cele mai multe cifre deja completate
+- Verifică fiecare pătrat 3x3 și caută cifrele lipsă
+- Folosește eliminarea: unde nu poate sta o cifră, rămâne varianta corectă
